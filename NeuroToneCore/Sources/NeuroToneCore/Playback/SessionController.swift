@@ -13,13 +13,22 @@ public final class SessionController: ObservableObject {
     @Published public private(set) var preparingProgress: Double = 0
     @Published public var alert: String?
     @Published public var volume: Double {
-        didSet { volume = min(max(volume, 0), 1); onVolumeChange?(volume) }
+        didSet {
+            // Re-assigning inside didSet re-enters the @Published setter, so only do it when out of range.
+            let c = min(max(volume, 0), 1)
+            if c != volume { volume = c; return }
+            onVolumeChange?(volume)
+        }
     }
 
     /// Optional deep OM drone layer, mixable under any mode. Off by default.
     @Published public private(set) var droneEnabled = false
     @Published public var droneMix: Double = 0.4 {
-        didSet { droneMix = min(max(droneMix, 0), 1); onDroneChange?(droneEnabled, droneMix) }
+        didSet {
+            let c = min(max(droneMix, 0), 1)
+            if c != droneMix { droneMix = c; return }
+            onDroneChange?(droneEnabled, droneMix)
+        }
     }
     public var onDroneChange: ((Bool, Double) -> Void)?
     private var droneGain: Double = 0
