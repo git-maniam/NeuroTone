@@ -152,6 +152,16 @@ public final class SessionController: ObservableObject {
         }
     }
 
+    /// Immediate teardown for app termination (no fade).
+    public func shutdown() { stopNow() }
+
+    /// Stops with the short click-free ramp and waits for it to finish (used by Quit).
+    public func stopAndWait() async {
+        stop()
+        for _ in 0..<50 where state != .idle { try? await Task.sleep(nanoseconds: 20_000_000) }
+        if state != .idle { stopNow() }
+    }
+
     public func volumeStep(_ delta: Double) { volume += delta }
 
     private func stopNow() {

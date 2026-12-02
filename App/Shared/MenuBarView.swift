@@ -31,9 +31,10 @@ struct MenuBarView: View {
             }
             Divider()
             Button("Open NeuroTone") {
+                openWindow(id: "main")
                 NSApp.activate(ignoringOtherApps: true)
-                NSApp.windows.first { $0.canBecomeMain }?.makeKeyAndOrderFront(nil)
             }
+            if session.state != .idle { Button("Stop Session") { session.stop() } }
             Button("Quit") { NSApp.terminate(nil) }
         }
         .padding(14).frame(width: 260)

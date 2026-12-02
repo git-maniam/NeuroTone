@@ -3,10 +3,11 @@ import NeuroToneCore
 
 @main
 struct NeuroToneApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        WindowGroup("NeuroTone") {
+        Window("NeuroTone", id: "main") {
             RootView()
                 .environmentObject(model)
                 .environmentObject(model.settings)
@@ -23,7 +24,7 @@ struct NeuroToneApp: App {
                 .environmentObject(model.session)
                 .preferredColorScheme(model.settings.theme.colorScheme)
         } label: {
-            Image(systemName: model.session.state == .playing ? "waveform.circle.fill" : "waveform.circle")
+            MenuBarLabel(session: model.session)
         }
         .menuBarExtraStyle(.window)
 
@@ -32,5 +33,22 @@ struct NeuroToneApp: App {
                 .environmentObject(model.settings)
                 .preferredColorScheme(model.settings.theme.colorScheme)
         }
+    }
+}
+
+/// Menu bar icon: filled while a session is active, with minutes remaining (or ∞ / pause).
+struct MenuBarLabel: View {
+    @ObservedObject var session: SessionController
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Image(systemName: session.state == .idle ? "waveform.circle" : "waveform.circle.fill")
+            if session.isActive {
+                if session.state == .paused { Text("⏸") }
+                else if let r = session.remainingSec { Text("\(Int((r / 60).rounded(.up)))m") }
+                else { Text("∞") }
+            }
+        }
+        .accessibilityLabel(session.isActive ? "NeuroTone, session active" : "NeuroTone")
     }
 }

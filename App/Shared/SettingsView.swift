@@ -22,6 +22,7 @@ struct SettingsView: View {
             Form {
                 Picker("Fade in", selection: $settings.fadeInOverrideSec) { fadeOptions }
                 Picker("Fade out", selection: $settings.fadeOutOverrideSec) { fadeOptions }
+                Toggle("Stop playback when the window closes (otherwise ask)", isOn: $settings.stopOnWindowClose)
                 Toggle("Warn when headphones aren't detected", isOn: $settings.showHeadphoneWarning)
             }
             .padding(20).tabItem { Label("Audio", systemImage: "speaker.wave.2") }

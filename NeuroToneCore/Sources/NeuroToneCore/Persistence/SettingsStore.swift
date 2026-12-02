@@ -28,6 +28,9 @@ public final class SettingsStore: ObservableObject {
     @Published public var omDroneEnabled: Bool { didSet { d.set(omDroneEnabled, forKey: "omDroneEnabled") } }
     @Published public var omDroneMix: Double { didSet { d.set(omDroneMix, forKey: "omDroneMix") } }
 
+    /// true = stop playback when the window closes; false = ask (keep playing in the menu bar or stop).
+    @Published public var stopOnWindowClose: Bool { didSet { d.set(stopOnWindowClose, forKey: "stopOnWindowClose") } }
+
     public init(defaults: UserDefaults = .standard) {
         d = defaults
         volume = defaults.object(forKey: "volume") as? Double ?? 0.7
@@ -41,6 +44,7 @@ public final class SettingsStore: ObservableObject {
         fractalsEnabled = defaults.object(forKey: "fractalsEnabled") as? Bool ?? true
         fractalPalette = FractalPalette(rawValue: defaults.string(forKey: "fractalPalette") ?? "") ?? .aurora
         fractalReactivity = defaults.object(forKey: "fractalReactivity") as? Double ?? 0.6
+        stopOnWindowClose = defaults.bool(forKey: "stopOnWindowClose")
         omDroneEnabled = defaults.bool(forKey: "omDroneEnabled")
         omDroneMix = defaults.object(forKey: "omDroneMix") as? Double ?? 0.4
         fadeInOverrideSec = defaults.object(forKey: "fadeIn") as? Double

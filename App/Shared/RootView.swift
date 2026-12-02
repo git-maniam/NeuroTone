@@ -24,6 +24,7 @@ struct RootView: View {
                 if session.state != .idle && model.sidebar != .nowPlaying { MiniPlayerView() }
             }
         }
+        .background(WindowCloseGuard { confirmClose() })
         .overlay { if model.fractalFullScreen { FractalStageView().background(Color.black) } }
         .sheet(item: $model.setupPreset) { preset in
             SessionSetupView(preset: preset).environmentObject(model)
@@ -34,6 +35,28 @@ struct RootView: View {
         .alert("NeuroTone", isPresented: Binding(get: { session.alert != nil }, set: { if !$0 { session.alert = nil } })) {
             Button("OK") { session.alert = nil }
         } message: { Text(session.alert ?? "") }
+    }
+}
+
+extension RootView {
+    /// BUG-001: closing the window must not silently leave audio playing.
+    @MainActor func confirmClose() -> Bool {
+        switch WindowClosePolicy.decide(sessionActive: session.state != .idle, stopOnClose: settings.stopOnWindowClose) {
+        case .closeNow: return true
+        case .stopThenClose: session.stop(); return true
+        case .askUser:
+            let alert = NSAlert()
+            alert.messageText = "NeuroTone is still playing"
+            alert.informativeText = "Keep playing in the menu bar, or stop the session and close?"
+            alert.addButton(withTitle: "Keep Playing")
+            alert.addButton(withTitle: "Stop & Close")
+            alert.addButton(withTitle: "Cancel")
+            switch alert.runModal() {
+            case .alertFirstButtonReturn: return true
+            case .alertSecondButtonReturn: session.stop(); return true
+            default: return false
+            }
+        }
     }
 }
 

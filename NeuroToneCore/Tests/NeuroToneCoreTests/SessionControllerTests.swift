@@ -26,3 +26,26 @@ final class SessionControllerTests: XCTestCase {
         XCTAssertEqual(s.state, .idle)
     }
 }
+
+final class WindowClosePolicyTests: XCTestCase {   // BUG-001
+    func testPolicy() {
+        XCTAssertEqual(WindowClosePolicy.decide(sessionActive: false, stopOnClose: false), .closeNow)
+        XCTAssertEqual(WindowClosePolicy.decide(sessionActive: false, stopOnClose: true), .closeNow)
+        XCTAssertEqual(WindowClosePolicy.decide(sessionActive: true, stopOnClose: false), .askUser)
+        XCTAssertEqual(WindowClosePolicy.decide(sessionActive: true, stopOnClose: true), .stopThenClose)
+    }
+
+    @MainActor func testShutdownAndStopAndWaitLeaveControllerIdle() async {
+        let s = SessionController()
+        s.shutdown(); XCTAssertEqual(s.state, .idle)
+        await s.stopAndWait(); XCTAssertEqual(s.state, .idle)
+    }
+
+    func testStopOnWindowCloseDefaultsToAskAndPersists() {
+        let suite = UserDefaults(suiteName: "nt-test-\(UUID())")!
+        let a = SettingsStore(defaults: suite)
+        XCTAssertFalse(a.stopOnWindowClose)
+        a.stopOnWindowClose = true
+        XCTAssertTrue(SettingsStore(defaults: suite).stopOnWindowClose)
+    }
+}
