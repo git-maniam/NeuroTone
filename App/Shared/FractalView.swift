@@ -50,7 +50,7 @@ struct FractalStageView: View {
             if overlayVisible {
                 VStack(spacing: 8) {
                     HStack {
-                        Text(session.preset?.name ?? "").font(.headline)
+                        Text(session.title).font(.headline)
                         Spacer()
                         Button { model.exitFractal() } label: { Label("Exit", systemImage: "arrow.down.right.and.arrow.up.left") }
                             .keyboardShortcut(.cancelAction)

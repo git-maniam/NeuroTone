@@ -42,6 +42,7 @@ final class LoopingPlayer {
     let engine = AVAudioEngine()
     private let main = LoopNode()
     private let layer = LoopNode()
+    private let tone = ToneLayerSource()
     var onConfigurationChange: (() -> Void)?
     let features = AudioFeaturesBox()
     private let analyzer = SpectrumAnalyzer()
@@ -50,9 +51,11 @@ final class LoopingPlayer {
     init() {
         engine.attach(main.player)
         engine.attach(layer.player)
+        engine.attach(tone.node)
         let std = AVAudioFormat(standardFormatWithSampleRate: MasterRenderer.sampleRate, channels: 2)
         engine.connect(main.player, to: engine.mainMixerNode, format: std)
         engine.connect(layer.player, to: engine.mainMixerNode, format: std)
+        engine.connect(tone.node, to: engine.mainMixerNode, format: std)
         layer.player.volume = 0
         observer = NotificationCenter.default.addObserver(
             forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
@@ -73,9 +76,20 @@ final class LoopingPlayer {
 
     var isLayerRunning: Bool { layer.isRunning }
 
+    /// Steady-pitch layer (Solfeggio / planetary / Vedic). `toneGain` is relative to the binaural level.
+    var toneFrequencyHz: Double {
+        get { tone.frequencyHz }
+        set { tone.frequencyHz = newValue }
+    }
+    var toneGain: Double {
+        get { tone.gain }
+        set { tone.gain = newValue }
+    }
+
     func start(url: URL, loops: Int?) throws {
         volume = 0
         layer.player.volume = 0
+        tone.gain = 0
         // Analysis tap on the player (pre-volume) so visuals follow the master, not the volume knob.
         main.player.removeTap(onBus: 0)
         main.player.installTap(onBus: 0, bufferSize: 1024, format: nil) { [analyzer, features] buf, _ in
@@ -103,6 +117,7 @@ final class LoopingPlayer {
         layer.halt()
         main.player.removeTap(onBus: 0)
         engine.stop()
+        tone.gain = 0
         features.set(AudioFeatures())
     }
 }

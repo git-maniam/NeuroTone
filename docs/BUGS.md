@@ -32,3 +32,15 @@ Status: `open` / `fixed`. Newest first.
 - Unit tests cover the close policy, the shutdown paths and the setting. Build and 26 tests pass.
 
 **To verify by hand:** start a session → close the window (expect the prompt) → choose Keep Playing (sound continues, menu bar shows time) → reopen from the menu bar → close again and choose Stop & Close (sound stops) → ⌘Q during playback (sound stops, app quits). Also check that closing and reopening the window doesn't break the prompt, because the window-delegate wrapping is the riskiest part.
+
+---
+
+## BUG-003: Left panel blank on the Now Playing screen
+
+**Status:** Fixed 2026-12-02 (verified by screenshot).
+
+**Symptom:** While a session plays and Now Playing is selected, the sidebar shows no rows.
+
+**Cause:** The Now Playing page was taller than the window (drone, tone layer and Full Screen controls). The split view took that height, so the sidebar's scroll area became 2448 pt tall and started 473 pt above the window, putting every row off screen.
+
+**Fix:** The page now scrolls, so its height no longer drives the layout. The "Now Playing" row is always present and shows a short idle message when nothing plays.

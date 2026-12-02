@@ -11,9 +11,9 @@ public enum DroneRenderer {
     public static let id = "om-drone"
     public static let fundamentalHz = 68.05
     public static let cycleSec = 12.0
-    public static let harmonics = 24
+    public static let harmonics = 16
     /// Scales the sum so the peak stays ≈ 0.5 (verified in tests).
-    static let normalization = 0.30
+    static let normalization = 1.70
 
     private struct Formant { let f: Double, sigma: Double, gain: Double }
     private static let vowelA = [Formant(f: 700, sigma: 120, gain: 1.0), Formant(f: 1100, sigma: 160, gain: 0.6), Formant(f: 2500, sigma: 300, gain: 0.15)]
@@ -38,7 +38,7 @@ public enum DroneRenderer {
         return (1...harmonics).map { h in
             let f = Double(h) * fundamentalHz
             let formant = gain(from, at: f) * (1 - w) + gain(to, at: f) * w
-            return normalization * lvl * pow(Double(h), -0.9) * (0.35 + formant)
+            return normalization * lvl * pow(Double(h), -1.7) * (0.1 + formant)
         }
     }
 

@@ -58,6 +58,14 @@ final class SessionAndModelTests: XCTestCase {
         XCTAssertEqual(b.recents, ["sleep"])
     }
 
+    func testExperimentalExplainerFlagPersists() {
+        let suite = UserDefaults(suiteName: "nt-test-\(UUID())")!
+        let a = SettingsStore(defaults: suite)
+        XCTAssertFalse(a.experimentalExplainerAccepted)
+        a.experimentalExplainerAccepted = true
+        XCTAssertTrue(SettingsStore(defaults: suite).experimentalExplainerAccepted)
+    }
+
     func testPowerNapIsFixedLengthWithSoftWakeSwell() {
         let nap = PresetLibrary.load().first { $0.id == "power-nap" }!
         XCTAssertEqual(nap.fixedSessionSec, 1200); XCTAssertEqual(nap.endStyle, .wakeSwell)

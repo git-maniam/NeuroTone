@@ -11,7 +11,7 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 10) {
             if session.state != .idle {
                 HStack {
-                    Text(session.preset?.name ?? "").font(.headline)
+                    Text(session.title).font(.headline)
                     Spacer()
                     Button { session.togglePlayPause() } label: {
                         Image(systemName: session.state == .playing ? "pause.fill" : "play.fill")

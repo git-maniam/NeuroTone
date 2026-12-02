@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Combine
 
@@ -8,6 +9,9 @@ public final class SessionController: ObservableObject {
 
     @Published public private(set) var state: State = .idle
     @Published public private(set) var preset: BinauralPreset?
+    @Published public private(set) var standalone: StandaloneTrack?
+    /// Name of whatever is playing (binaural mode or standalone item).
+    public var title: String { preset?.name ?? standalone?.name ?? "" }
     @Published public private(set) var plan: SessionPlan?
     @Published public private(set) var elapsed: Double = 0
     @Published public private(set) var preparingProgress: Double = 0
@@ -31,6 +35,29 @@ public final class SessionController: ObservableObject {
         }
     }
     public var onDroneChange: ((Bool, Double) -> Void)?
+
+    /// Quiet sea bed under standalone chants (Vedic sounds). It reuses the ambient layer slot, which the
+    /// OM drone uses for binaural sessions, so the two never play together.
+    @Published public var seaEnabled = true
+    public static let defaultSeaMix = 0.25
+    @Published public var seaMix: Double = SessionController.defaultSeaMix {
+        didSet {
+            let c = min(max(seaMix, 0), 1)
+            if c != seaMix { seaMix = c }
+        }
+    }
+
+    /// Optional steady-pitch layer (Solfeggio / planetary / Vedic) under the binaural beat. Off when nil.
+    @Published public private(set) var toneLayer: ToneLayer?
+    public static let defaultToneMix = 0.25
+    @Published public var toneMix: Double = SessionController.defaultToneMix {
+        didSet {
+            let c = min(max(toneMix, 0), 1)
+            if c != toneMix { toneMix = c }
+        }
+    }
+    private var toneGain: Double = 0
+    private var appliedTone: ToneLayer?
     private var droneGain: Double = 0
     private var droneStarting = false
 
@@ -70,20 +97,47 @@ public final class SessionController: ObservableObject {
 
     public func start(_ preset: BinauralPreset, duration: LoopDuration,
                       fadeInSec: Double? = nil, fadeOutSec: Double? = nil) async {
-        if isActive || state == .preparing { stopNow() }
-        self.preset = preset
-        state = .preparing
-        preparingProgress = 0
         let plan = SessionPlan(duration: duration,
                                fadeInSec: fadeInSec ?? preset.fadeInSec,
                                fadeOutSec: fadeOutSec ?? preset.fadeOutSec,
                                fixedSeconds: preset.fixedSessionSec,
                                endStyle: preset.endStyle ?? .fadeOut)
+        await begin(preset: preset, track: nil, plan: { _ in plan }) { [store] progress in
+            try await store.prepare(preset, progress: progress)
+        }
+    }
+
+    /// Plays a standalone item (Vedic sound, Mozart K.448) on its own: no beat, no layers.
+    /// `duration` nil = the track's default length.
+    public func startStandalone(_ track: StandaloneTrack, duration: LoopDuration?,
+                                fadeInSec: Double = 5, fadeOutSec: Double = 10) async {
+        setToneLayer(nil)
+        // The master may be a recording of any length, so the plan is built from the real file length.
+        let makePlan: (URL) throws -> SessionPlan = { url in
+            let file = try AVAudioFile(forReading: url)
+            let masterSec = Double(file.length) / file.fileFormat.sampleRate
+            return SessionPlan(duration: duration ?? .infinite, masterSec: masterSec,
+                               fadeInSec: fadeInSec, fadeOutSec: fadeOutSec,
+                               fixedSeconds: duration == nil ? track.defaultSessionSec : nil)
+        }
+        await begin(preset: nil, track: track, plan: makePlan) { [store] progress in
+            try await store.prepareStandalone(track, progress: progress)
+        }
+    }
+
+    private func begin(preset: BinauralPreset?, track: StandaloneTrack?, plan makePlan: (URL) throws -> SessionPlan,
+                       prepare: (@escaping @Sendable (Double) -> Void) async throws -> URL) async {
+        if isActive || state == .preparing { stopNow() }
+        self.preset = preset
+        self.standalone = track
+        state = .preparing
+        preparingProgress = 0
         do {
-            let url = try await store.prepare(preset) { [weak self] p in
+            let url = try await prepare { [weak self] p in
                 Task { @MainActor in self?.preparingProgress = p }
             }
             guard state == .preparing else { return }   // cancelled while rendering
+            let plan = try makePlan(url)
             self.plan = plan
             elapsed = 0
             transport = 1; transportTarget = 1; pending = nil
@@ -140,17 +194,29 @@ public final class SessionController: ObservableObject {
         if enabled, isActive { startDroneIfNeeded() }
     }
 
+    /// Select (or clear with nil) the steady-pitch layer, including mid-session. Switching fades the
+    /// old tone out, retunes, then fades the new one in, so the binaural beat is never interrupted.
+    public func setToneLayer(_ layer: ToneLayer?) { toneLayer = layer }
+
+    /// Whether the ambient layer slot should currently be sounding, and at what level.
+    private var layerWanted: Bool { standalone != nil ? seaEnabled : droneEnabled }
+    private var layerTarget: Double { layerWanted ? (standalone != nil ? seaMix : droneMix) : 0 }
+
+    /// Called when the sea is toggled on mid-session.
+    public func seaToggled() { if seaEnabled, isActive { startDroneIfNeeded() } }
+
     private func startDroneIfNeeded() {
-        guard droneEnabled, !droneStarting, !player.isLayerRunning else { return }
+        guard layerWanted, !droneStarting, !player.isLayerRunning else { return }
         droneStarting = true
+        let isSea = standalone != nil
         Task {
             defer { droneStarting = false }
             do {
-                let url = try await store.prepareDrone()
-                guard droneEnabled, isActive else { return }
+                let url = isSea ? try await store.prepareSea() : try await store.prepareDrone()
+                guard layerWanted, isActive, (standalone != nil) == isSea else { return }
                 player.startLayer(url: url)
                 if state == .paused { player.pause() }
-            } catch { alert = "Couldn't prepare the OM drone: \(error.localizedDescription)" }
+            } catch { alert = "Couldn't prepare the ambient layer: \(error.localizedDescription)" }
         }
     }
 
@@ -170,6 +236,8 @@ public final class SessionController: ObservableObject {
         timer?.invalidate(); timer = nil
         player.stop()
         droneGain = 0
+        toneGain = 0
+        appliedTone = nil
         state = .idle
         elapsed = 0
         plan = nil
@@ -191,6 +259,19 @@ public final class SessionController: ObservableObject {
         timer = t
     }
 
+    private func updateTone(dt: Double) {
+        // A different tone first fades the current one out; once silent it is retuned and faded in.
+        if toneLayer != appliedTone, toneGain == 0 {
+            appliedTone = toneLayer
+            if let t = toneLayer { player.toneFrequencyHz = t.frequencyHz }
+        }
+        let target = (toneLayer != nil && toneLayer == appliedTone) ? toneMix : 0
+        let step = dt / 1.5
+        if toneGain < target { toneGain = min(target, toneGain + step) }
+        else if toneGain > target { toneGain = max(target, toneGain - step) }
+        player.toneGain = toneGain
+    }
+
     private func tick() {
         let now = ProcessInfo.processInfo.systemUptime
         let dt = now - lastTick
@@ -205,12 +286,13 @@ public final class SessionController: ObservableObject {
 
         player.volume = Float(volume * plan.envelope(at: elapsed) * transport)
         // Drone gain glides to its target (≈2 s) so toggling or moving the slider never clicks.
-        let droneTarget = droneEnabled ? droneMix : 0
+        let droneTarget = layerTarget
         let dStep = dt / 2.0
         if droneGain < droneTarget { droneGain = min(droneTarget, droneGain + dStep) }
         else if droneGain > droneTarget { droneGain = max(droneTarget, droneGain - dStep) }
         player.layerVolume = Float(droneGain)
-        if !droneEnabled, droneGain == 0, player.isLayerRunning { player.stopLayer() }
+        if !layerWanted, droneGain == 0, player.isLayerRunning { player.stopLayer() }
+        updateTone(dt: dt)
         beatForRender.set(currentBeatHz)
 
         if transport == 0, let p = pending {

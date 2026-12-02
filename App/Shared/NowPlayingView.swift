@@ -46,9 +46,25 @@ struct NowPlayingView: View {
     @EnvironmentObject var model: AppModel
 
     var body: some View {
+        if session.state == .idle {
+            Text("Nothing is playing. Pick a mode from the library to start.")
+                .foregroundStyle(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            // Scrollable: when this page was taller than the window it stretched the whole split view,
+            // pushing the sidebar rows far above the visible area (the "blank left panel" bug).
+            ScrollView { content.frame(maxWidth: .infinity) }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Spacer()
-            if let p = session.preset {
+            if let t = session.standalone {
+                Text(t.name.uppercased()).font(.title2.weight(.semibold)).tracking(1.5)
+                Text(t.subtitle).foregroundStyle(.secondary)
+                EvidenceBadge(basis: t.evidence)
+                Text(t.detail).font(.callout).multilineTextAlignment(.center).frame(maxWidth: 520)
+            } else if let p = session.preset {
                 Text(p.name.uppercased()).font(.title2.weight(.semibold)).tracking(1.5)
                 Text("\(p.band.displayName) · \(p.beatLabel) · carrier \(Int(p.carrierFrequencyHz)) Hz").foregroundStyle(.secondary)
             }
@@ -69,7 +85,12 @@ struct NowPlayingView: View {
             }
             SessionProgress().frame(maxWidth: 520)
             TransportControls()
-            DroneControl().frame(maxWidth: 520)
+            if session.standalone == nil {
+                DroneControl().frame(maxWidth: 520)
+                ToneLayerControl().frame(maxWidth: 520)
+            } else {
+                SeaControl().frame(maxWidth: 520)
+            }
             Button { model.enterFractal() } label: { Label("Full Screen", systemImage: "arrow.up.left.and.arrow.down.right") }
                 .keyboardShortcut("f", modifiers: [.command, .control])
             Spacer()
@@ -86,7 +107,7 @@ struct MiniPlayerView: View {
     var body: some View {
         HStack(spacing: 14) {
             Button { model.sidebar = .nowPlaying } label: {
-                Text(session.preset?.name ?? "").font(.headline)
+                Text(session.title).font(.headline)
             }.buttonStyle(.plain)
             SessionProgress()
             TransportControls()

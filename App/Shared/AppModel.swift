@@ -2,7 +2,7 @@ import SwiftUI
 import NeuroToneCore
 
 enum SidebarItem: Hashable {
-    case nowPlaying, all, favorites, recent
+    case nowPlaying, all, favorites, recent, experimental
     case category(String)
 }
 
@@ -16,6 +16,7 @@ final class AppModel: ObservableObject {
     @Published var sidebar: SidebarItem? = .all
     @Published var setupPreset: BinauralPreset?
     @Published var fractalFullScreen = false
+    @Published var setupTrack: StandaloneTrack?
 
     func enterFractal() {
         fractalFullScreen = true
@@ -55,6 +56,16 @@ final class AppModel: ObservableObject {
             await session.start(preset, duration: duration,
                                 fadeInSec: settings.fadeInOverrideSec,
                                 fadeOutSec: settings.fadeOutOverrideSec)
+        }
+    }
+
+    func startStandalone(_ track: StandaloneTrack, duration: LoopDuration?) {
+        sidebar = .nowPlaying
+        setupTrack = nil
+        Task {
+            await session.startStandalone(track, duration: duration,
+                                          fadeInSec: settings.fadeInOverrideSec ?? 5,
+                                          fadeOutSec: settings.fadeOutOverrideSec ?? 10)
         }
     }
 }

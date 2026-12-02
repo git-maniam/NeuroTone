@@ -34,4 +34,21 @@ for p in PresetLibrary.load() {
     }
     if failures == 0 { print("OK   \(p.id)") }
 }
+for t in StandaloneTrack.all {
+    let url = dir.appendingPathComponent(t.masterFileName)
+    guard let file = try? AVAudioFile(forReading: url) else { fail(t.id, "missing or unreadable \(url.path)"); continue }
+    let asbd = file.fileFormat.streamDescription.pointee
+    if asbd.mFormatID != kAudioFormatAppleLossless { fail(t.id, "not ALAC") }
+    if asbd.mFormatFlags != UInt32(kAppleLosslessFormatFlag_24BitSourceData) { fail(t.id, "not 24-bit source") }
+    if file.fileFormat.sampleRate < 48_000 || file.fileFormat.channelCount != 2 { fail(t.id, "not 48k stereo") }
+    // Standalone masters may be recordings or processed voice of any length, as long as a loop is worth looping.
+    if Double(file.length) / MasterRenderer.sampleRate < 30 { fail(t.id, "shorter than 30 s (\(file.length) frames)") }
+    if failures == 0 { print("OK   \(t.id)") }
+}
+for extra in [SeaAmbience.id, DroneRenderer.id] {
+    let url = dir.appendingPathComponent("\(extra).m4a")
+    guard let file = try? AVAudioFile(forReading: url) else { fail(extra, "missing or unreadable \(url.path)"); continue }
+    if file.length != AVAudioFramePosition(MasterRenderer.masterDurationSec * MasterRenderer.sampleRate) { fail(extra, "wrong length") }
+    if failures == 0 { print("OK   \(extra)") }
+}
 exit(failures == 0 ? 0 : 1)

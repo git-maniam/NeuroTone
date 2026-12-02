@@ -33,6 +33,8 @@ struct SessionSetupView: View {
             }
 
             DroneControl()
+            Divider()
+            ToneLayerControl(suggestedId: ToneLibrary.suggestedSolfeggio[preset.id])
 
             if model.settings.showHeadphoneWarning && !route.likelyHeadphones { HeadphoneBanner { } }
 

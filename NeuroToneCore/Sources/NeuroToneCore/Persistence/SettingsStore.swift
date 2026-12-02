@@ -17,6 +17,7 @@ public final class SettingsStore: ObservableObject {
     @Published public var favorites: [String] { didSet { d.set(favorites, forKey: "favorites") } }
     @Published public var recents: [String] { didSet { d.set(recents, forKey: "recents") } }
     @Published public var disclaimerAccepted: Bool { didSet { d.set(disclaimerAccepted, forKey: "disclaimerAccepted") } }
+    @Published public var experimentalExplainerAccepted: Bool { didSet { d.set(experimentalExplainerAccepted, forKey: "experimentalExplainerAccepted") } }
     @Published public var showHeadphoneWarning: Bool { didSet { d.set(showHeadphoneWarning, forKey: "showHeadphoneWarning") } }
     @Published public var fadeInOverrideSec: Double? { didSet { d.set(fadeInOverrideSec, forKey: "fadeIn") } }
     @Published public var fadeOutOverrideSec: Double? { didSet { d.set(fadeOutOverrideSec, forKey: "fadeOut") } }
@@ -40,6 +41,7 @@ public final class SettingsStore: ObservableObject {
         favorites = defaults.stringArray(forKey: "favorites") ?? []
         recents = defaults.stringArray(forKey: "recents") ?? []
         disclaimerAccepted = defaults.bool(forKey: "disclaimerAccepted")
+        experimentalExplainerAccepted = defaults.bool(forKey: "experimentalExplainerAccepted")
         showHeadphoneWarning = defaults.object(forKey: "showHeadphoneWarning") as? Bool ?? true
         fractalsEnabled = defaults.object(forKey: "fractalsEnabled") as? Bool ?? true
         fractalPalette = FractalPalette(rawValue: defaults.string(forKey: "fractalPalette") ?? "") ?? .aurora
