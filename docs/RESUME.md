@@ -35,6 +35,11 @@ cd .. && xcodegen generate && xcodebuild -scheme NeuroTone-MAS -configuration De
 ```
 Stop stray audio: `pkill -x NeuroTone`.
 
+## Start here tomorrow
+1. Open the app (`NeuroTone-MAS`), play Lam from Experimental → Vedic sounds and say what is wrong. The user disliked the first two versions. If the voice pad is still not right, the decision is real recordings: drop six files into `import-recording` (the user said "use real human recordings", then asked me to create them, which I can't).
+2. Listen to the softened OM drone and the sea layer level.
+3. Then pick from the board: breathing pacer (#33), Vedic as a layer under binaural modes, M5 distribution.
+
 ## Open
 1. User verdict on the voice-based Vedic chants, the softened OM drone and the sea level.
 2. Real chant recordings for the six Vedic sounds and K.448 (#52).
