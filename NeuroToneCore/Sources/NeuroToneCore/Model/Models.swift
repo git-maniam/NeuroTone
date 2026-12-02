@@ -74,6 +74,13 @@ public struct BinauralPreset: Identifiable, Codable, Sendable, Equatable, Hashab
         return hasProgression ? "\(f(beatStartHz))→\(f(beatTargetHz)) Hz" : "\(f(beatStartHz)) Hz"
     }
 
+    /// Beat frequency at `t` seconds into the 10-minute master (matches the baked progression).
+    public func beatHz(atMasterTime t: Double) -> Double {
+        guard hasProgression else { return beatStartHz }
+        let f = min(max(t / progressionDurationSec, 0), 1)
+        return beatStartHz + (beatTargetHz - beatStartHz) * f
+    }
+
     public var toneSpec: ToneSpec {
         ToneSpec(carrierHz: carrierFrequencyHz, beatStartHz: beatStartHz,
                  beatTargetHz: beatTargetHz, progressionSec: progressionDurationSec)

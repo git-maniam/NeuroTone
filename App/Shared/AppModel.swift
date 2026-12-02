@@ -15,6 +15,17 @@ final class AppModel: ObservableObject {
 
     @Published var sidebar: SidebarItem? = .all
     @Published var setupPreset: BinauralPreset?
+    @Published var fractalFullScreen = false
+
+    func enterFractal() {
+        fractalFullScreen = true
+        if let w = NSApp.keyWindow ?? NSApp.mainWindow, !w.styleMask.contains(.fullScreen) { w.toggleFullScreen(nil) }
+    }
+
+    func exitFractal() {
+        fractalFullScreen = false
+        if let w = NSApp.keyWindow ?? NSApp.mainWindow, w.styleMask.contains(.fullScreen) { w.toggleFullScreen(nil) }
+    }
 
     init() {
         session = SessionController(volume: settings.volume)

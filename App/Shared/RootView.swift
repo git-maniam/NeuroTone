@@ -24,6 +24,7 @@ struct RootView: View {
                 if session.state != .idle && model.sidebar != .nowPlaying { MiniPlayerView() }
             }
         }
+        .overlay { if model.fractalFullScreen { FractalStageView().background(Color.black) } }
         .sheet(item: $model.setupPreset) { preset in
             SessionSetupView(preset: preset).environmentObject(model)
         }

@@ -10,6 +10,8 @@ final class LoopingPlayer {
     private var remaining: Int?     // nil = infinite
     private var generation = 0
     var onConfigurationChange: (() -> Void)?
+    let features = AudioFeaturesBox()
+    private let analyzer = SpectrumAnalyzer()
     private var observer: NSObjectProtocol?
 
     init() {
@@ -37,6 +39,12 @@ final class LoopingPlayer {
             remaining = loops
         }
         volume = 0
+        // Analysis tap on the player (pre-volume) so visuals follow the master, not the volume knob.
+        player.removeTap(onBus: 0)
+        player.installTap(onBus: 0, bufferSize: 1024, format: nil) { [analyzer, features] buf, _ in
+            guard let ch = buf.floatChannelData else { return }
+            features.set(analyzer.analyze(ch[0], count: Int(buf.frameLength)))
+        }
         try engine.start()
         let gen = queue.sync { generation }
         for _ in 0..<2 { scheduleNext(gen) }
@@ -62,7 +70,9 @@ final class LoopingPlayer {
 
     func stop() {
         queue.sync { generation += 1; url = nil }
+        player.removeTap(onBus: 0)
         player.stop()
         engine.stop()
+        features.set(AudioFeatures())
     }
 }

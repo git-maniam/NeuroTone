@@ -53,9 +53,11 @@ struct NowPlayingView: View {
                 Text("\(p.band.displayName) · \(p.beatLabel) · carrier \(Int(p.carrierFrequencyHz)) Hz").foregroundStyle(.secondary)
             }
             ZStack {
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(LinearGradient(colors: [.indigo.opacity(0.5), .purple.opacity(0.3)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(maxWidth: 520, minHeight: 160, maxHeight: 200)
+                VisualizerView(fps: 30)
+                    .frame(maxWidth: 520, minHeight: 180, maxHeight: 220)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .onTapGesture { model.enterFractal() }
+                    .accessibilityLabel("Fractal visualization. Activate to enter full screen.")
                 VStack {
                     switch session.state {
                     case .preparing:
@@ -63,11 +65,12 @@ struct NowPlayingView: View {
                     case .paused: Image(systemName: "pause.circle").font(.system(size: 44))
                     default: Image(systemName: "waveform").font(.system(size: 44))
                     }
-                }.foregroundStyle(.white.opacity(0.85))
+                }.foregroundStyle(.white.opacity(0.85)).shadow(radius: 4)
             }
             SessionProgress().frame(maxWidth: 520)
             TransportControls()
-            Text("Fractal visualization arrives in the next milestone.").font(.caption).foregroundStyle(.tertiary)
+            Button { model.enterFractal() } label: { Label("Full Screen", systemImage: "arrow.up.left.and.arrow.down.right") }
+                .keyboardShortcut("f", modifiers: [.command, .control])
             Spacer()
         }
         .padding(30)

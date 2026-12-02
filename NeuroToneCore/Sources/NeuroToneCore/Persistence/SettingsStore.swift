@@ -21,6 +21,10 @@ public final class SettingsStore: ObservableObject {
     @Published public var fadeInOverrideSec: Double? { didSet { d.set(fadeInOverrideSec, forKey: "fadeIn") } }
     @Published public var fadeOutOverrideSec: Double? { didSet { d.set(fadeOutOverrideSec, forKey: "fadeOut") } }
 
+    @Published public var fractalsEnabled: Bool { didSet { d.set(fractalsEnabled, forKey: "fractalsEnabled") } }
+    @Published public var fractalPalette: FractalPalette { didSet { d.set(fractalPalette.rawValue, forKey: "fractalPalette") } }
+    @Published public var fractalReactivity: Double { didSet { d.set(fractalReactivity, forKey: "fractalReactivity") } }
+
     public init(defaults: UserDefaults = .standard) {
         d = defaults
         volume = defaults.object(forKey: "volume") as? Double ?? 0.7
@@ -31,6 +35,9 @@ public final class SettingsStore: ObservableObject {
         recents = defaults.stringArray(forKey: "recents") ?? []
         disclaimerAccepted = defaults.bool(forKey: "disclaimerAccepted")
         showHeadphoneWarning = defaults.object(forKey: "showHeadphoneWarning") as? Bool ?? true
+        fractalsEnabled = defaults.object(forKey: "fractalsEnabled") as? Bool ?? true
+        fractalPalette = FractalPalette(rawValue: defaults.string(forKey: "fractalPalette") ?? "") ?? .aurora
+        fractalReactivity = defaults.object(forKey: "fractalReactivity") as? Double ?? 0.6
         fadeInOverrideSec = defaults.object(forKey: "fadeIn") as? Double
         fadeOutOverrideSec = defaults.object(forKey: "fadeOut") as? Double
     }

@@ -37,6 +37,15 @@ public final class SessionController: ObservableObject {
         }
     }
 
+    /// Latest audio analysis snapshot (read from the render thread; never blocks audio).
+    public var features: AudioFeaturesBox { player.features }
+    /// Beat Hz mirrored into a lock-protected box so the render thread never touches main-actor state.
+    public let beatForRender = BeatBox()
+    public var currentBeatHz: Double {
+        guard let preset else { return 4 }
+        return preset.beatHz(atMasterTime: elapsed.truncatingRemainder(dividingBy: MasterRenderer.masterDurationSec))
+    }
+
     public var totalSec: Double? { plan?.totalSec }
     public var remainingSec: Double? { totalSec.map { max(0, $0 - elapsed) } }
     public var isActive: Bool { state == .playing || state == .paused }
@@ -139,6 +148,7 @@ public final class SessionController: ObservableObject {
         else if transport > transportTarget { transport = max(transportTarget, transport - step) }
 
         player.volume = Float(volume * plan.envelope(at: elapsed) * transport)
+        beatForRender.set(currentBeatHz)
 
         if transport == 0, let p = pending {
             pending = nil
@@ -155,4 +165,13 @@ public final class SessionController: ObservableObject {
             onSessionCompleted?()
         }
     }
+}
+
+
+public final class BeatBox: @unchecked Sendable {
+    private var lock = os_unfair_lock()
+    private var value: Double = 4
+    public init() {}
+    public func set(_ v: Double) { os_unfair_lock_lock(&lock); value = v; os_unfair_lock_unlock(&lock) }
+    public func get() -> Double { os_unfair_lock_lock(&lock); defer { os_unfair_lock_unlock(&lock) }; return value }
 }
