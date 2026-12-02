@@ -31,4 +31,18 @@ public final class MasterStore: @unchecked Sendable {
         }.value
         return url
     }
+
+    /// The optional deep OM drone layer master (bundled, else rendered once and cached).
+    public func prepareDrone(progress: (@Sendable (Double) -> Void)? = nil) async throws -> URL {
+        if let url = Bundle.main.url(forResource: DroneRenderer.id, withExtension: "m4a", subdirectory: "Masters") { return url }
+        let url = cacheDirectory.appendingPathComponent("\(DroneRenderer.id)-v\(MasterRenderer.renderVersion).m4a")
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        try await Task.detached(priority: .userInitiated) {
+            let tmp = url.appendingPathExtension("part")
+            try DroneRenderer.render(to: tmp, progress: progress)
+            try? FileManager.default.removeItem(at: url)
+            try FileManager.default.moveItem(at: tmp, to: url)
+        }.value
+        return url
+    }
 }

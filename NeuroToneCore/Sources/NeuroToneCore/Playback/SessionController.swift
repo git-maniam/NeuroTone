@@ -16,6 +16,15 @@ public final class SessionController: ObservableObject {
         didSet { volume = min(max(volume, 0), 1); onVolumeChange?(volume) }
     }
 
+    /// Optional deep OM drone layer, mixable under any mode. Off by default.
+    @Published public private(set) var droneEnabled = false
+    @Published public var droneMix: Double = 0.4 {
+        didSet { droneMix = min(max(droneMix, 0), 1); onDroneChange?(droneEnabled, droneMix) }
+    }
+    public var onDroneChange: ((Bool, Double) -> Void)?
+    private var droneGain: Double = 0
+    private var droneStarting = false
+
     public var onVolumeChange: ((Double) -> Void)?
     public var onSessionCompleted: (() -> Void)?
 
@@ -69,6 +78,8 @@ public final class SessionController: ObservableObject {
             transport = 1; transportTarget = 1; pending = nil
             try player.start(url: url, loops: plan.loopCount)
             state = .playing
+            droneGain = 0
+            startDroneIfNeeded()
             lastTick = ProcessInfo.processInfo.systemUptime
             startTimer()
         } catch {
@@ -109,11 +120,35 @@ public final class SessionController: ObservableObject {
         }
     }
 
+    public func configureDrone(enabled: Bool, mix: Double) { droneEnabled = enabled; droneMix = mix }
+
+    /// Turn the OM drone on/off, including mid-session. Fades in/out over ~2 s.
+    public func setDrone(enabled: Bool) {
+        droneEnabled = enabled
+        onDroneChange?(enabled, droneMix)
+        if enabled, isActive { startDroneIfNeeded() }
+    }
+
+    private func startDroneIfNeeded() {
+        guard droneEnabled, !droneStarting, !player.isLayerRunning else { return }
+        droneStarting = true
+        Task {
+            defer { droneStarting = false }
+            do {
+                let url = try await store.prepareDrone()
+                guard droneEnabled, isActive else { return }
+                player.startLayer(url: url)
+                if state == .paused { player.pause() }
+            } catch { alert = "Couldn't prepare the OM drone: \(error.localizedDescription)" }
+        }
+    }
+
     public func volumeStep(_ delta: Double) { volume += delta }
 
     private func stopNow() {
         timer?.invalidate(); timer = nil
         player.stop()
+        droneGain = 0
         state = .idle
         elapsed = 0
         plan = nil
@@ -148,6 +183,13 @@ public final class SessionController: ObservableObject {
         else if transport > transportTarget { transport = max(transportTarget, transport - step) }
 
         player.volume = Float(volume * plan.envelope(at: elapsed) * transport)
+        // Drone gain glides to its target (≈2 s) so toggling or moving the slider never clicks.
+        let droneTarget = droneEnabled ? droneMix : 0
+        let dStep = dt / 2.0
+        if droneGain < droneTarget { droneGain = min(droneTarget, droneGain + dStep) }
+        else if droneGain > droneTarget { droneGain = max(droneTarget, droneGain - dStep) }
+        player.layerVolume = Float(droneGain)
+        if !droneEnabled, droneGain == 0, player.isLayerRunning { player.stopLayer() }
         beatForRender.set(currentBeatHz)
 
         if transport == 0, let p = pending {

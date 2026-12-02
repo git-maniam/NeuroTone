@@ -69,6 +69,7 @@ struct NowPlayingView: View {
             }
             SessionProgress().frame(maxWidth: 520)
             TransportControls()
+            DroneControl().frame(maxWidth: 520)
             Button { model.enterFractal() } label: { Label("Full Screen", systemImage: "arrow.up.left.and.arrow.down.right") }
                 .keyboardShortcut("f", modifiers: [.command, .control])
             Spacer()

@@ -4,6 +4,7 @@ import NeuroToneCore
 struct SessionSetupView: View {
     @EnvironmentObject var model: AppModel
     @EnvironmentObject var route: OutputRouteMonitor
+    @EnvironmentObject var session: SessionController
     @Environment(\.dismiss) private var dismiss
     let preset: BinauralPreset
     @State private var duration: LoopDuration = .oneHour
@@ -25,6 +26,8 @@ struct SessionSetupView: View {
             .pickerStyle(.segmented)
             Text("Sessions are built from a seamless 10-minute lossless master and end on a loop boundary.")
                 .font(.caption).foregroundStyle(.secondary)
+
+            DroneControl()
 
             if model.settings.showHeadphoneWarning && !route.likelyHeadphones { HeadphoneBanner { } }
 

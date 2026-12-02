@@ -30,6 +30,8 @@ final class AppModel: ObservableObject {
     init() {
         session = SessionController(volume: settings.volume)
         session.onVolumeChange = { [settings] v in settings.volume = v }
+        session.configureDrone(enabled: settings.omDroneEnabled, mix: settings.omDroneMix)
+        session.onDroneChange = { [settings] on, mix in settings.omDroneEnabled = on; settings.omDroneMix = mix }
     }
 
     func preset(id: String) -> BinauralPreset? { presets.first { $0.id == id } }
