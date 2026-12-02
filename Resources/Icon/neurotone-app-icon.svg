@@ -1,0 +1,62 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#3C2F82"/>
+      <stop offset="48%" stop-color="#241B5E"/>
+      <stop offset="100%" stop-color="#120D34"/>
+    </radialGradient>
+
+    <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7FE3D9"/>
+      <stop offset="50%" stop-color="#F3EFFF"/>
+      <stop offset="100%" stop-color="#FF8FA8"/>
+    </linearGradient>
+
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="20" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="squircle">
+      <rect x="0" y="0" width="1024" height="1024" rx="228" ry="228"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle)">
+    <!-- Background: calm night-indigo, evokes sleep/focus/mood states -->
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+    <circle cx="512" cy="500" r="420" fill="none" stroke="#000000" stroke-opacity="0.10" stroke-width="2"/>
+
+    <!-- Glow pass (soft, blurred, behind the main mark) -->
+    <path d="
+      M 210 512
+      C 256 512, 248 430, 294 430
+      C 340 430, 332 562, 378 562
+      C 424 562, 416 362, 462 362
+      C 508 362, 500 652, 546 652
+      C 592 652, 584 430, 630 430
+      C 676 430, 668 548, 714 548
+      C 769 548, 759 512, 814 512
+      "
+      fill="none" stroke="url(#strokeGrad)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"
+      opacity="0.45" filter="url(#softGlow)"/>
+
+    <!-- Main mark: one continuous signal — a brainwave that is also an audible tone.
+         Amplitude swells toward the center (the "thought becomes sound" moment) and
+         the stroke itself travels from cool/electric (neuro) to warm (tone). -->
+    <path d="
+      M 210 512
+      C 256 512, 248 430, 294 430
+      C 340 430, 332 562, 378 562
+      C 424 562, 416 362, 462 362
+      C 508 362, 500 652, 546 652
+      C 592 652, 584 430, 630 430
+      C 676 430, 668 548, 714 548
+      C 769 548, 759 512, 814 512
+      "
+      fill="none" stroke="url(#strokeGrad)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
