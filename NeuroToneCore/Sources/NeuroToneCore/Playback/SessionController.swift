@@ -76,7 +76,9 @@ public final class SessionController: ObservableObject {
         preparingProgress = 0
         let plan = SessionPlan(duration: duration,
                                fadeInSec: fadeInSec ?? preset.fadeInSec,
-                               fadeOutSec: fadeOutSec ?? preset.fadeOutSec)
+                               fadeOutSec: fadeOutSec ?? preset.fadeOutSec,
+                               fixedSeconds: preset.fixedSessionSec,
+                               endStyle: preset.endStyle ?? .fadeOut)
         do {
             let url = try await store.prepare(preset) { [weak self] p in
                 Task { @MainActor in self?.preparingProgress = p }

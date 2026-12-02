@@ -51,6 +51,12 @@ public struct AudioMasterAsset: Codable, Sendable, Equatable {
     public let loopCrossfadeMs: Double
 }
 
+public enum SessionEndStyle: String, Codable, Sendable {
+    case fadeOut
+    /// Quieter during the session, then a soft rising swell and fade (Power Nap "wake" cue).
+    case wakeSwell
+}
+
 public struct BinauralPreset: Identifiable, Codable, Sendable, Equatable, Hashable {
     public let id: String
     public let name: String
@@ -66,6 +72,10 @@ public struct BinauralPreset: Identifiable, Codable, Sendable, Equatable, Hashab
     public let fadeInSec: Double
     public let fadeOutSec: Double
     public let rationale: String
+    /// Fixed-length sessions (e.g. Power Nap). nil = user picks one of the five standard durations.
+    public let fixedSessionSec: Double?
+    /// How the session ends. nil = fade out.
+    public let endStyle: SessionEndStyle?
 
     public var hasProgression: Bool { beatStartHz != beatTargetHz && progressionDurationSec > 0 }
 

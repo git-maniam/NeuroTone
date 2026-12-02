@@ -8,12 +8,18 @@ public struct SessionPlan: Sendable, Equatable {
     public let fadeInSec: Double
     public let fadeOutSec: Double
 
+    public let endStyle: SessionEndStyle
+    /// Body level before a wake swell, so the swell can rise without exceeding the user's volume.
+    static let wakeBodyLevel = 0.7
+
     public init(duration: LoopDuration, masterSec: Double = MasterRenderer.masterDurationSec,
-                fadeInSec: Double, fadeOutSec: Double) {
+                fadeInSec: Double, fadeOutSec: Double,
+                fixedSeconds: Double? = nil, endStyle: SessionEndStyle = .fadeOut) {
         self.masterSec = masterSec
+        self.endStyle = endStyle
         self.fadeInSec = max(0, fadeInSec)
         self.fadeOutSec = max(0, fadeOutSec)
-        if let s = duration.seconds {
+        if let s = fixedSeconds ?? duration.seconds {
             // Round up to a whole loop so playback never cuts off mid-phrase.
             let loops = max(1, Int((s / masterSec).rounded(.up)))
             loopCount = loops
@@ -29,8 +35,13 @@ public struct SessionPlan: Sendable, Equatable {
     /// Gain 0…1 at `elapsed` seconds. Fade-out occupies the tail of the final loop.
     public func envelope(at elapsed: Double) -> Double {
         var g = fadeInSec > 0 ? Self.smooth(elapsed / fadeInSec) : 1
-        if let total = totalSec, fadeOutSec > 0 {
-            g *= Self.smooth((total - elapsed) / min(fadeOutSec, masterSec))
+        if let total = totalSec {
+            let tail = total - elapsed
+            if endStyle == .wakeSwell {
+                // Quiet body → soft swell over the last 30…10 s → short fade. No step anywhere.
+                g *= Self.wakeBodyLevel + (1 - Self.wakeBodyLevel) * Self.smooth((30 - tail) / 20)
+            }
+            if fadeOutSec > 0 { g *= Self.smooth(tail / min(fadeOutSec, masterSec)) }
         }
         return g
     }

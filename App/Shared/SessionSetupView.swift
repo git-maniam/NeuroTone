@@ -20,12 +20,17 @@ struct SessionSetupView: View {
             Text("Beat \(preset.beatLabel) · Carrier \(Int(preset.carrierFrequencyHz)) Hz").foregroundStyle(.secondary)
             Text(preset.rationale).font(.callout)
 
-            Picker("Duration", selection: $duration) {
-                ForEach(LoopDuration.allCases) { Text($0.label).tag($0) }
+            if let fixed = preset.fixedSessionSec {
+                Text("Fixed length: \(Int(fixed / 60)) min" + (preset.endStyle == .wakeSwell ? ", ending with a gentle wake-up swell" : ""))
+                    .font(.callout)
+            } else {
+                Picker("Duration", selection: $duration) {
+                    ForEach(LoopDuration.allCases) { Text($0.label).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Text("Sessions are built from a seamless 10-minute lossless master and end on a loop boundary.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            .pickerStyle(.segmented)
-            Text("Sessions are built from a seamless 10-minute lossless master and end on a loop boundary.")
-                .font(.caption).foregroundStyle(.secondary)
 
             DroneControl()
 

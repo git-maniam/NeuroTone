@@ -25,7 +25,7 @@ final class MasterRendererTests: XCTestCase {
 
     func testAllPresetsHitTargetBeatAtStartAndEnd() throws {
         let presets = PresetLibrary.load()
-        XCTAssertEqual(presets.count, 5)
+        XCTAssertEqual(presets.count, 11)
         for p in presets {
             let t = MasterRenderer.tracks(for: p.toneSpec)
             let startBeat = frequency(t.right, startSec: 0, lengthSec: 2) - frequency(t.left, startSec: 0, lengthSec: 2)

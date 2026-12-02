@@ -29,7 +29,7 @@ final class SessionAndModelTests: XCTestCase {
 
     func testPresetsLoadWithMetadata() {
         let presets = PresetLibrary.load()
-        XCTAssertEqual(Set(presets.map(\.id)), ["sleep", "deep-relaxation", "focus", "cheerfulness", "energy"])
+        XCTAssertEqual(Set(presets.map(\.id)), ["sleep", "deep-relaxation", "focus", "cheerfulness", "energy", "power-nap", "meditation", "creativity", "calm-alertness", "anxiety-relief", "memory-consolidation"])
         for p in presets {
             XCTAssertFalse(p.rationale.isEmpty)
             XCTAssertEqual(p.masterAudioAsset.durationSec, 600)
@@ -56,5 +56,28 @@ final class SessionAndModelTests: XCTestCase {
         XCTAssertEqual(b.volume, 0.42); XCTAssertEqual(b.theme, .light)
         XCTAssertEqual(b.loopDuration, .twoHours); XCTAssertEqual(b.favorites, ["focus"])
         XCTAssertEqual(b.recents, ["sleep"])
+    }
+
+    func testPowerNapIsFixedLengthWithSoftWakeSwell() {
+        let nap = PresetLibrary.load().first { $0.id == "power-nap" }!
+        XCTAssertEqual(nap.fixedSessionSec, 1200); XCTAssertEqual(nap.endStyle, .wakeSwell)
+        let p = SessionPlan(duration: .twoHours, fadeInSec: nap.fadeInSec, fadeOutSec: nap.fadeOutSec,
+                            fixedSeconds: nap.fixedSessionSec, endStyle: .wakeSwell)
+        XCTAssertEqual(p.totalSec, 1200)                       // fixed length wins over the picker
+        XCTAssertEqual(p.envelope(at: 600), 0.7, accuracy: 1e-9)   // quiet body
+        XCTAssertGreaterThan(p.envelope(at: 1190), 0.95)           // swell has risen
+        XCTAssertEqual(p.envelope(at: 1200), 0, accuracy: 1e-9)
+        var prev = p.envelope(at: 1150); var maxStep = 0.0; var peak = prev
+        for i in 1...5000 {                                        // 50 s tail, 10 ms steps
+            let g = p.envelope(at: 1150 + Double(i) * 0.01)
+            maxStep = max(maxStep, abs(g - prev)); peak = max(peak, g); prev = g
+        }
+        XCTAssertLessThan(maxStep, 0.01)       // no jumps
+        XCTAssertLessThanOrEqual(peak, 1.0)    // never above the user's volume
+    }
+
+    func testMemoryProgressionAndDefaults() {
+        let m = PresetLibrary.load().first { $0.id == "memory-consolidation" }!
+        XCTAssertEqual(m.beatHz(atMasterTime: 0), 10); XCTAssertEqual(m.beatHz(atMasterTime: 300), 6)
     }
 }
