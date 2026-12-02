@@ -1,0 +1,64 @@
+name: NeuroTone
+options:
+  bundleIdPrefix: com.neurotone
+  deploymentTarget:
+    macOS: "13.0"
+packages:
+  NeuroToneCore:
+    path: NeuroToneCore
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  NeuroTone-MAS:   # Mac App Store build: sandboxed
+    type: application
+    platform: macOS
+    sources:
+      - App/Shared
+      - path: Resources/Masters
+        optional: true
+        type: folder
+    dependencies:
+      - package: NeuroToneCore
+    entitlements:
+      path: App/MAS/NeuroTone.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+    info:
+      path: App/MAS/Info.plist
+      properties:
+        CFBundleDisplayName: NeuroTone
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        LSMinimumSystemVersion: "13.0"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neurotone.app
+        PRODUCT_NAME: NeuroTone
+        ENABLE_HARDENED_RUNTIME: YES
+  NeuroTone-Direct:   # Homebrew / Developer ID build: notarized, not sandboxed
+    type: application
+    platform: macOS
+    sources:
+      - App/Shared
+      - path: Resources/Masters
+        optional: true
+        type: folder
+    dependencies:
+      - package: NeuroToneCore
+    entitlements:
+      path: App/Direct/NeuroTone.entitlements
+      properties: {}
+    info:
+      path: App/Direct/Info.plist
+      properties:
+        CFBundleDisplayName: NeuroTone
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        LSMinimumSystemVersion: "13.0"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.neurotone.app.direct
+        PRODUCT_NAME: NeuroTone
+        ENABLE_HARDENED_RUNTIME: YES

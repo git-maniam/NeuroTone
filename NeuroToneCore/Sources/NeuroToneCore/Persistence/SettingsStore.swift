@@ -1,0 +1,48 @@
+import Foundation
+
+public enum AppTheme: String, CaseIterable, Identifiable, Sendable {
+    case system, light, dark
+    public var id: String { rawValue }
+    public var label: String { rawValue.capitalized }
+}
+
+/// Small UserDefaults-backed store; everything stays local (no backend in v1).
+public final class SettingsStore: ObservableObject {
+    private let d: UserDefaults
+
+    @Published public var volume: Double { didSet { d.set(volume, forKey: "volume") } }
+    @Published public var theme: AppTheme { didSet { d.set(theme.rawValue, forKey: "theme") } }
+    @Published public var loopDuration: LoopDuration { didSet { d.set(loopDuration.rawValue, forKey: "loopDuration") } }
+    @Published public var lastPresetId: String? { didSet { d.set(lastPresetId, forKey: "lastPresetId") } }
+    @Published public var favorites: [String] { didSet { d.set(favorites, forKey: "favorites") } }
+    @Published public var recents: [String] { didSet { d.set(recents, forKey: "recents") } }
+    @Published public var disclaimerAccepted: Bool { didSet { d.set(disclaimerAccepted, forKey: "disclaimerAccepted") } }
+    @Published public var showHeadphoneWarning: Bool { didSet { d.set(showHeadphoneWarning, forKey: "showHeadphoneWarning") } }
+    @Published public var fadeInOverrideSec: Double? { didSet { d.set(fadeInOverrideSec, forKey: "fadeIn") } }
+    @Published public var fadeOutOverrideSec: Double? { didSet { d.set(fadeOutOverrideSec, forKey: "fadeOut") } }
+
+    public init(defaults: UserDefaults = .standard) {
+        d = defaults
+        volume = defaults.object(forKey: "volume") as? Double ?? 0.7
+        theme = AppTheme(rawValue: defaults.string(forKey: "theme") ?? "") ?? .dark
+        loopDuration = LoopDuration(rawValue: defaults.string(forKey: "loopDuration") ?? "") ?? .oneHour
+        lastPresetId = defaults.string(forKey: "lastPresetId")
+        favorites = defaults.stringArray(forKey: "favorites") ?? []
+        recents = defaults.stringArray(forKey: "recents") ?? []
+        disclaimerAccepted = defaults.bool(forKey: "disclaimerAccepted")
+        showHeadphoneWarning = defaults.object(forKey: "showHeadphoneWarning") as? Bool ?? true
+        fadeInOverrideSec = defaults.object(forKey: "fadeIn") as? Double
+        fadeOutOverrideSec = defaults.object(forKey: "fadeOut") as? Double
+    }
+
+    public func toggleFavorite(_ id: String) {
+        if let i = favorites.firstIndex(of: id) { favorites.remove(at: i) } else { favorites.append(id) }
+    }
+
+    public func noteUsed(_ id: String) {
+        lastPresetId = id
+        recents.removeAll { $0 == id }
+        recents.insert(id, at: 0)
+        if recents.count > 5 { recents.removeLast(recents.count - 5) }
+    }
+}

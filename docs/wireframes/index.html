@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NeuroTone — UI Wireframes</title>
+<style>
+  :root { --bg:#14161c; --panel:#1d2029; --line:#323746; --text:#e6e8ee; --dim:#8b91a3; --accent:#6ea8ff; --warn:#e0a84a; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:32px; background:#0c0d11; color:var(--text); font:14px/1.4 -apple-system,system-ui,sans-serif; }
+  h1 { font-size:20px; } h2 { font-size:15px; margin:40px 0 10px; color:var(--accent); }
+  .win { background:var(--bg); border:1px solid var(--line); border-radius:10px; overflow:hidden; max-width:980px; }
+  .bar { background:var(--panel); padding:8px 14px; display:flex; justify-content:space-between; border-bottom:1px solid var(--line); color:var(--dim); }
+  .body { display:flex; min-height:380px; }
+  .side { width:200px; background:var(--panel); border-right:1px solid var(--line); padding:12px; }
+  .side h4 { margin:14px 0 4px; font-size:11px; letter-spacing:.08em; color:var(--dim); }
+  .side div { padding:3px 6px; border-radius:5px; } .side .sel { background:#2a3040; }
+  .side .unv { color:var(--warn); }
+  .main { flex:1; padding:18px; }
+  .main h3 { font-size:11px; letter-spacing:.08em; color:var(--dim); margin:14px 0 8px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px; min-height:62px; }
+  .card small { color:var(--dim); display:block; }
+  .badge { display:inline-block; margin-top:6px; padding:1px 7px; border:1px solid var(--warn); border-radius:10px; color:var(--warn); font-size:11px; }
+  .banner { background:#3a2f17; border:1px solid var(--warn); color:var(--warn); padding:8px 10px; border-radius:6px; margin:10px 0; }
+  .mini { border-top:1px solid var(--line); background:var(--panel); padding:8px 14px; display:flex; gap:14px; align-items:center; }
+  .track { flex:1; height:4px; background:var(--line); border-radius:2px; position:relative; }
+  .track i { position:absolute; left:0; top:0; bottom:0; width:35%; background:var(--accent); border-radius:2px; }
+  .pill { border:1px solid var(--line); border-radius:14px; padding:3px 12px; margin-right:6px; display:inline-block; }
+  .pill.on { background:var(--accent); color:#000; }
+  .btn { background:var(--accent); color:#000; border-radius:6px; padding:7px 16px; display:inline-block; font-weight:600; }
+  .preview { height:160px; border:1px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--dim);
+             background:radial-gradient(circle at 50% 50%,#2b2f6e,#14161c 70%); }
+  .fs { height:340px; background:radial-gradient(circle at 50% 45%,#5a2d8f,#120a24 75%); position:relative; }
+  .overlay { position:absolute; left:10%; right:10%; bottom:18px; background:rgba(20,22,28,.8); border:1px solid var(--line); border-radius:10px; padding:10px 14px; display:flex; gap:14px; align-items:center; }
+  .row { display:flex; gap:24px; flex-wrap:wrap; }
+  .pop { width:260px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .pop div { padding:4px 0; }
+  .modal { max-width:520px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:20px; }
+  .tabs span { margin-right:16px; color:var(--dim); } .tabs .on { color:var(--text); border-bottom:2px solid var(--accent); }
+</style>
+</head>
+<body>
+<h1>NeuroTone — UI Wireframes (v0.2 spec)</h1>
+<p style="color:var(--dim)">Low-fidelity layout reference. Amber = anything under "Lack of Conclusive Scientific Proof".</p>
+
+<h2>1. Main window — mode picker</h2>
+<div class="win">
+  <div class="bar"><span>● ● ● &nbsp; NeuroTone</span><span>Disclaimer &nbsp; ⚙</span></div>
+  <div class="body">
+    <div class="side">
+      <div>★ Favorites</div><div>Recent</div>
+      <h4>REST</h4><div class="sel">Sleep</div><div>Power Nap</div><div>Deep Relaxation</div>
+      <h4>MIND</h4><div>Meditation</div><div>Creativity / Flow</div><div>Calm Alertness</div><div>Focus / Deep Work</div>
+      <h4>ENERGY &amp; MOOD</h4><div>Energy</div><div>Cheerfulness</div><div>Anxiety Relief</div><div>Memory</div>
+      <h4 class="unv" title="Lack of Conclusive Scientific Proof">⚠ EXPERIMENTAL</h4>
+      <div class="unv">Solfeggio</div><div class="unv">Planetary</div><div class="unv">Vedic Sounds</div><div class="unv">Mozart K.448</div>
+    </div>
+    <div class="main">
+      <div class="banner">⚠ Headphones not detected — binaural beats need stereo headphones. <u>Dismiss</u></div>
+      <h3>REST</h3>
+      <div class="grid">
+        <div class="card"><b>Sleep ★</b><small>Delta · 6→2 Hz · 45–60 min</small></div>
+        <div class="card"><b>Power Nap</b><small>Theta→Delta · 6→3 Hz · 10–20 min</small></div>
+        <div class="card"><b>Deep Relaxation</b><small>Theta/Delta · 5 Hz · 15–30 min</small></div>
+      </div>
+      <h3>MIND</h3>
+      <div class="grid">
+        <div class="card"><b>Focus / Deep Work</b><small>Beta · 14→18 Hz</small></div>
+        <div class="card"><b>Creativity / Flow</b><small>Theta–Alpha · 7.5 Hz</small></div>
+        <div class="card"><b>Calm Alertness</b><small>Alpha · 10 Hz</small></div>
+      </div>
+      <h3 style="color:var(--warn)">LACK OF CONCLUSIVE SCIENTIFIC PROOF</h3>
+      <div class="grid">
+        <div class="card"><b>528 Hz</b><small>"transformation, positivity"</small><span class="badge">Traditional / Experimental</span></div>
+        <div class="card"><b>Saturn · 147.85 Hz</b><small>"discipline, structure"</small><span class="badge">Math-Based, Experimental Meaning</span></div>
+        <div class="card"><b>Mozart K.448</b><small>10–15 min, standalone</small><span class="badge">Real Finding, Weakly Replicated / Overstated</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mini"><span>▶ Sleep</span><span>12:40 left</span><div class="track"><i></i></div><span>🔊</span></div>
+</div>
+
+<h2>2. Session setup</h2>
+<div class="win" style="max-width:560px"><div class="main">
+  <h3 style="margin-top:0">FOCUS / DEEP WORK · BETA</h3>
+  <p>Beat 14→18 Hz over 5 min · Carrier 300 Hz<br><span style="color:var(--dim)">Low-beta entrainment is associated with sustained attention.</span></p>
+  <p>Duration &nbsp;<span class="pill">30m</span><span class="pill">1h</span><span class="pill on">90m</span><span class="pill">2h</span><span class="pill">∞</span></p>
+  <p>Fade &nbsp;<span class="pill">10 s ▾</span></p>
+  <p style="color:var(--warn)">Optional layer — Lack of Conclusive Scientific Proof</p>
+  <p><span class="pill">Solfeggio 741 Hz ▾</span><span class="badge">Traditional / Experimental</span><br>Mix ──○── 25%</p>
+  <p style="text-align:right"><span class="btn">▶ Start Session</span></p>
+</div></div>
+
+<h2>3. Now playing</h2>
+<div class="win" style="max-width:640px"><div class="main">
+  <b>FOCUS / DEEP WORK</b> <span style="color:var(--dim)">Beta · 14→18 Hz</span>
+  <div class="preview" style="margin:10px 0">live fractal / spectrum preview — click for full screen</div>
+  <div class="mini" style="border:0;padding:6px 0"><span>00:42:10</span><div class="track"><i></i></div><span>02:00:00</span></div>
+  <p>⏹ &nbsp; ⏸/▶ &nbsp;&nbsp; 🔉 ──○── 🔊 &nbsp;&nbsp; <span class="pill">⛶ Full screen</span></p>
+  <p style="color:var(--dim)">Layer: Solfeggio 741 Hz (25%) <span class="badge">Traditional / Experimental</span> &nbsp; Breathing pacer [off]</p>
+</div></div>
+
+<h2>4. Full-screen fractal (overlay auto-hides after ~3 s)</h2>
+<div class="win"><div class="fs"><div class="overlay"><span>Focus</span><span>00:42 / 02:00</span><div class="track"><i></i></div><span>⏹ ⏸ 🔉 🔊</span><span>Esc ⤢</span></div></div></div>
+
+<h2>5. Menu bar popover · 6. Settings · 7. Disclaimer</h2>
+<div class="row">
+  <div class="pop"><b>◉ NeuroTone</b><div>Focus &nbsp; ▶/⏸ &nbsp; −1:17:50</div><div class="track"><i></i></div><div>Switch mode ▸</div><div>Open NeuroTone… &nbsp; Quit</div></div>
+  <div class="modal" style="width:300px"><div class="tabs"><span class="on">General</span><span>Audio</span><span>Visuals</span><span>About</span></div>
+    <p>Volume ──○── · Default duration ▾<br>Fade in/out ▾<br>Headphone warning ☑<br>Fractals ☑ · Palette ▾ · Reactivity ──○──<br>Launch at login ☐</p></div>
+  <div class="modal"><b>Before you begin</b>
+    <p style="color:var(--dim)">Binaural beats are not a medical treatment. NeuroTone does not diagnose or treat any condition. If you have epilepsy or a seizure disorder, consult a doctor first.</p>
+    <p style="color:var(--warn)">Everything under "Lack of Conclusive Scientific Proof" (Solfeggio, Mozart K.448, planetary tones, Vedic sounds) is traditional/wellness content or findings that have not robustly replicated.</p>
+    <p style="text-align:right"><span class="btn">I understand</span></p></div>
+</div>
+</body>
+</html>

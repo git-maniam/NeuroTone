@@ -1,0 +1,34 @@
+import Foundation
+
+/// Locates a preset's lossless master: bundled `Masters/<id>.m4a` first, otherwise a cached copy
+/// in Application Support, rendering it on first use (development / first-launch fallback).
+public final class MasterStore: @unchecked Sendable {
+    public static let shared = MasterStore()
+
+    public var cacheDirectory: URL = {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("NeuroTone/Masters", isDirectory: true)
+    }()
+
+    public func bundledURL(for preset: BinauralPreset) -> URL? {
+        Bundle.main.url(forResource: preset.id, withExtension: "m4a", subdirectory: "Masters")
+    }
+
+    public func cachedURL(for preset: BinauralPreset) -> URL {
+        cacheDirectory.appendingPathComponent("\(preset.id)-v\(MasterRenderer.renderVersion).m4a")
+    }
+
+    public func prepare(_ preset: BinauralPreset, progress: (@Sendable (Double) -> Void)? = nil) async throws -> URL {
+        if let url = bundledURL(for: preset) { return url }
+        let url = cachedURL(for: preset)
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        let spec = preset.toneSpec
+        try await Task.detached(priority: .userInitiated) {
+            let tmp = url.appendingPathExtension("part")
+            try MasterRenderer.render(spec: spec, to: tmp, progress: progress)
+            try? FileManager.default.removeItem(at: url)
+            try FileManager.default.moveItem(at: tmp, to: url)
+        }.value
+        return url
+    }
+}

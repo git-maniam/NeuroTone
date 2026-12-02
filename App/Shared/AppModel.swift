@@ -1,0 +1,62 @@
+import SwiftUI
+import NeuroToneCore
+
+enum SidebarItem: Hashable {
+    case nowPlaying, all, favorites, recent
+    case category(String)
+}
+
+@MainActor
+final class AppModel: ObservableObject {
+    let presets = PresetLibrary.load()
+    let settings = SettingsStore()
+    let session: SessionController
+    let route = OutputRouteMonitor()
+
+    @Published var sidebar: SidebarItem? = .all
+    @Published var setupPreset: BinauralPreset?
+
+    init() {
+        session = SessionController(volume: settings.volume)
+        session.onVolumeChange = { [settings] v in settings.volume = v }
+    }
+
+    func preset(id: String) -> BinauralPreset? { presets.first { $0.id == id } }
+
+    func presets(for item: SidebarItem?) -> [BinauralPreset] {
+        switch item {
+        case .favorites: return settings.favorites.compactMap(preset(id:))
+        case .recent: return settings.recents.compactMap(preset(id:))
+        case .category(let c): return presets.filter { $0.category == c }
+        default: return presets
+        }
+    }
+
+    func start(_ preset: BinauralPreset, duration: LoopDuration) {
+        settings.noteUsed(preset.id)
+        settings.loopDuration = duration
+        sidebar = .nowPlaying
+        setupPreset = nil
+        Task {
+            await session.start(preset, duration: duration,
+                                fadeInSec: settings.fadeInOverrideSec,
+                                fadeOutSec: settings.fadeOutOverrideSec)
+        }
+    }
+}
+
+extension AppTheme {
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
+func formatTime(_ s: Double) -> String {
+    let t = Int(max(0, s))
+    return t >= 3600 ? String(format: "%d:%02d:%02d", t / 3600, (t % 3600) / 60, t % 60)
+                     : String(format: "%02d:%02d", t / 60, t % 60)
+}

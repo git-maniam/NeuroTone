@@ -1,0 +1,37 @@
+[
+  {
+    "id": "sleep", "name": "Sleep", "category": "Rest", "band": "delta",
+    "summary": "Drowsy theta settling into deep delta for sleep.",
+    "carrierFrequencyHz": 125, "beatStartHz": 6, "beatTargetHz": 2, "progressionDurationSec": 540,
+    "defaultSessionLengthSec": 3600, "defaultLoopDuration": "oneHour", "fadeInSec": 60, "fadeOutSec": 90,
+    "rationale": "Delta-range beats (0.5–4 Hz) are associated with deep sleep; starting in theta eases the transition."
+  },
+  {
+    "id": "deep-relaxation", "name": "Deep Relaxation", "category": "Rest", "band": "theta",
+    "summary": "Daytime stress relief without sedation.",
+    "carrierFrequencyHz": 175, "beatStartHz": 5, "beatTargetHz": 5, "progressionDurationSec": 0,
+    "defaultSessionLengthSec": 1800, "defaultLoopDuration": "thirtyMinutes", "fadeInSec": 10, "fadeOutSec": 10,
+    "rationale": "A ~5 Hz theta/delta-border beat with a higher carrier encourages calm while staying awake."
+  },
+  {
+    "id": "focus", "name": "Focus / Deep Work", "category": "Mind", "band": "betaLow",
+    "summary": "Low-beta entrainment for sustained concentration.",
+    "carrierFrequencyHz": 300, "beatStartHz": 14, "beatTargetHz": 18, "progressionDurationSec": 300,
+    "defaultSessionLengthSec": 3600, "defaultLoopDuration": "oneHour", "fadeInSec": 10, "fadeOutSec": 10,
+    "rationale": "Beta-range beats (12–20 Hz) are associated with active thinking and focus."
+  },
+  {
+    "id": "cheerfulness", "name": "Cheerfulness", "category": "Energy & Mood", "band": "alpha",
+    "summary": "Alpha–theta blend on a brighter carrier.",
+    "carrierFrequencyHz": 265, "beatStartHz": 9, "beatTargetHz": 9, "progressionDurationSec": 0,
+    "defaultSessionLengthSec": 1800, "defaultLoopDuration": "thirtyMinutes", "fadeInSec": 10, "fadeOutSec": 10,
+    "rationale": "A ~9 Hz alpha beat is linked to relaxed positivity; the higher carrier gives a brighter timbre."
+  },
+  {
+    "id": "energy", "name": "Energy / Motivation", "category": "Energy & Mood", "band": "betaHigh",
+    "summary": "A short high-beta jolt.",
+    "carrierFrequencyHz": 325, "beatStartHz": 25, "beatTargetHz": 25, "progressionDurationSec": 0,
+    "defaultSessionLengthSec": 1800, "defaultLoopDuration": "thirtyMinutes", "fadeInSec": 10, "fadeOutSec": 10,
+    "rationale": "High-beta beats (20–30 Hz) are associated with alertness and drive. Intended for short sessions."
+  }
+]
